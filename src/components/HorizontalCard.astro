@@ -1,7 +1,10 @@
 ---
 const { title, img, desc, url, badge, tags, target = "_blank" } = Astro.props;
 import { Image } from "astro:assets";
-const tag_url = url.split("/").slice(0, -1).join("/") + "/tag";
+// Solo el blog tiene páginas de etiquetas (/blog/tag/<tag>). Las tarjetas de
+// proyectos apuntan a GitHub u otras páginas sin índice de etiquetas, así que
+// sus etiquetas se muestran sin enlace en lugar de llevar a un 404.
+const tag_url = url.startsWith("/blog/") ? "/blog/tag" : null;
 ---
 
 <div
@@ -30,11 +33,15 @@ const tag_url = url.split("/").slice(0, -1).join("/") + "/tag";
         <div class="card-actions justify-end">
           {
             tags &&
-              tags.map((tag) => (
-                <a href={`${tag_url}/${tag}`} class="badge badge-outline">
-                  {tag}
-                </a>
-              ))
+              tags.map((tag) =>
+                tag_url ? (
+                  <a href={`${tag_url}/${tag}`} class="badge badge-outline">
+                    {tag}
+                  </a>
+                ) : (
+                  <span class="badge badge-outline">{tag}</span>
+                )
+              )
           }
         </div>
       </div>
